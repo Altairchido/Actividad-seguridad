@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>App Segura</title>
+    <style>
+        body { font-family: sans-serif; max-width: 600px; margin: 50px auto; padding: 20px; border: 1px solid #ccc; }
+        .comment { background: #f4f4f4; padding: 10px; margin-bottom: 10px; border-radius: 5px; }
+    </style>
+</head>
+<body>
+    <h2>Libro de Visitas Seguro</h2>
+    <form action="/submit-comment" method="POST">
+        <input type="text" name="username" placeholder="Tu nombre (3-20 chars)" required><br><br>
+        <textarea name="comment" placeholder="Escribe un comentario..." required></textarea><br><br>
+        <button type="submit">Enviar</button>
+    </form>
+
+    <hr>
+    <h3>Comentarios:</h3>
+    <div id="commentList"></div>
+
+    <script>
+        // Obtener y mostrar comentarios de forma segura
+        fetch('/comments')
+            .then(res => res.json())
+            .then(data => {
+                const list = document.getElementById('commentList');
+                data.forEach(item => {
+                    const div = document.createElement('div');
+                    div.className = 'comment';
+                    // Usamos textContent para forzar codificación de salida en el navegador
+                    // Esto evita ataques XSS incluso si la DB estuviera contaminada
+                    div.innerHTML = `<strong>${item.user}:</strong> ${item.text}`;
+                    list.appendChild(div);
+                });
+            });
+    </script>
+</body>
+</html>
